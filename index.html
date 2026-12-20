@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101a2d"><title>DocTrace | Evidence search</title><link rel="stylesheet" href="./style.css"><script src="./search.js"></script></head>
+<body><header><a class="brand" href="./"><span class="mark">D</span>Doc<span>Trace</span></a><a href="https://github.com/Varshith-258/DocTrace">Source repository ↗</a></header>
+<main><div class="hero"><div class="label">RETRIEVAL WORKBENCH · FICTIONAL KNOWLEDGE BASE</div><h1>Find the evidence.<br>Know the source.</h1><p>Search an original engineering knowledge base with hybrid lexical and latent semantic ranking. Answers are verbatim excerpts with traceable passage IDs.</p></div>
+<section class="panel" aria-label="Search controls"><form id="form"><label for="q">Ask a question</label><div class="searchline"><input id="q" maxlength="300" placeholder="e.g. How do we recover an expired job lease?" required><button id="go">Search <span>↗</span></button></div><div class="filters"><label>Category<select id="category"><option>All</option></select></label><label>Ranking method<select id="mode"><option value="hybrid">Hybrid · BM25 + LSA</option><option value="bm25">BM25 · keyword</option><option value="lsa">LSA · vector similarity</option></select></label><label>Results<select id="limit"><option>5</option><option>3</option><option>10</option></select></label></div></form><div class="suggestions" id="suggestions"></div><p id="notice" role="status" aria-live="polite">Loading index…</p></section>
+<div class="split"><section><div class="heading"><h2>Retrieved evidence</h2><span id="count"></span></div><div id="answer" class="panel answer"><p>Enter a question to discover a relevant passage.</p></div><div class="heading"><h2>Ranked passages</h2><span>Scores are ranking signals, not probabilities.</span></div><div id="results"></div></section><aside><div class="panel"><h2>How retrieval works</h2><ol><li>Normalize and tokenize the query.</li><li>Score lexical relevance with BM25.</li><li>Project TF-IDF into 12 latent dimensions.</li><li>Combine evidence scores and cite a verbatim passage.</li></ol><p>Unsupported queries abstain rather than inventing an answer.</p></div><div class="panel evaluation"><h2>Retrieval evaluation</h2><p>Hand-authored synthetic relevance judgments, not a production benchmark.</p><div id="metrics"></div></div><div class="panel"><h2>Knowledge base</h2><p id="corpus"></p><div id="categories"></div></div></aside></div>
+<footer>DocTrace · Offline-capable search <a href="https://github.com/Varshith-258">Varshith-258</a></footer></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), mk=(tag,text,cls)=>{let n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
+let index;
+function render(){
+ if(!index)return;let query=$("q").value.trim();if(!query){$("notice").textContent="Enter a question.";return}
+ let mode=$("mode").value,r=retrieve(index,query,$("category").value,mode,+$("limit").value);
+ $("notice").textContent=r.results.length?"Index searched • "+Math.round(r.coverage*100)+"% of distinct query terms recognized":r.reason;
+ $("count").textContent=r.results.length+" results";$("answer").replaceChildren();$("results").replaceChildren();
+ if(!r.evidence){$("answer").append(mk("span","ABSTAINED","label"),mk("h3","No sufficient evidence"),mk("p","Try a more specific question or change the category."));return}
+ let p=r.evidence;$("answer").append(mk("span","TOP MATCH · EXTRACTIVE EVIDENCE","label"),mk("h3",p.title),mk("blockquote",p.text),mk("div",p.id+" · "+p.category,"source"));
+ r.results.forEach((p,i)=>{let card=mk("article",undefined,"panel result"),top=mk("div",undefined,"result-head");top.append(mk("span",String(i+1).padStart(2,"0"),"rank"),mk("h3",p.title),mk("strong",p.score.toFixed(3),"score"));card.append(top,mk("div",p.id+" · "+p.category,"source"),mk("p",p.text));let badges=mk("div",undefined,"tags");p.matched.forEach(t=>badges.append(mk("span",t,"tag")));card.append(badges,mk("small","BM25 "+p.bm25.toFixed(3)+" · LSA cosine "+p.cosine.toFixed(3)));$("results").append(card)});
+ let metrics=$("metrics");metrics.replaceChildren();
+ for(let [name,e] of Object.entries(index.evaluation)){let row=mk("div",undefined,"metric"+(mode===name?" selected":""));row.append(mk("strong",name.toUpperCase()),mk("span","Recall@5 "+(e.recall_at_5*100).toFixed(1)+"%"),mk("span","MRR@5 "+e.mrr_at_5.toFixed(3)));metrics.append(row)}
+}
+$("form").addEventListener("submit",e=>{e.preventDefault();render()});
+for(let id of ["category","mode","limit"])$(id).addEventListener("change",render);
+fetch("./index.json").then(r=>{if(!r.ok)throw Error("Index unavailable");return r.json()}).then(data=>{
+ index=data;let cats=[...new Set(data.passages.map(p=>p.category))];cats.forEach(c=>{$("category").append(new Option(c,c));$("categories").append(mk("div",c+" · "+data.passages.filter(p=>p.category===c).length+" passages","category"))});
+ $("corpus").textContent=data.passages.length+" passages · "+data.vocab.length+" indexed terms · "+data.components.length+" latent dimensions.";
+ let examples=["How are expired worker leases reclaimed?","What is our data retention policy?","How should model performance be evaluated?"];examples.forEach(q=>{let b=mk("button",q,"example");b.type="button";b.onclick=()=>{$("q").value=q;$("category").value="All";render()};$("suggestions").append(b)});
+ $("q").value=examples[0];render();
+}).catch(e=>{$("notice").textContent="Unable to load index. Serve this directory over HTTP."; $("go").disabled=true});
+</script></body></html>

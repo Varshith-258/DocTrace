@@ -1,0 +1,125 @@
+[
+  {
+    "query": "How do we promote a standby during database failover?",
+    "relevant": [
+      "ops-02"
+    ]
+  },
+  {
+    "query": "When do we rollback a release because of error rate?",
+    "relevant": [
+      "ops-03"
+    ]
+  },
+  {
+    "query": "What is our monthly availability objective?",
+    "relevant": [
+      "ops-04"
+    ]
+  },
+  {
+    "query": "How are duplicate event IDs handled in batch ingestion?",
+    "relevant": [
+      "data-01"
+    ]
+  },
+  {
+    "query": "What happens when the reporting dashboard has stale data?",
+    "relevant": [
+      "data-02"
+    ]
+  },
+  {
+    "query": "How long are raw event records retained?",
+    "relevant": [
+      "data-05"
+    ]
+  },
+  {
+    "query": "What are the retry delays for transient transport errors?",
+    "relevant": [
+      "data-06"
+    ]
+  },
+  {
+    "query": "Which split should be held out for final model reporting?",
+    "relevant": [
+      "ml-01"
+    ]
+  },
+  {
+    "query": "How do we monitor feature distribution drift?",
+    "relevant": [
+      "ml-02"
+    ]
+  },
+  {
+    "query": "How should a search engine measure reciprocal rank?",
+    "relevant": [
+      "ml-04"
+    ]
+  },
+  {
+    "query": "When should an assistant abstain without supporting evidence?",
+    "relevant": [
+      "ml-05"
+    ]
+  },
+  {
+    "query": "What happens when an idempotency key has a different payload?",
+    "relevant": [
+      "api-01"
+    ]
+  },
+  {
+    "query": "How does a worker reclaim an expired lease token?",
+    "relevant": [
+      "api-02"
+    ]
+  },
+  {
+    "query": "How do I avoid N plus one queries?",
+    "relevant": [
+      "api-05"
+    ]
+  },
+  {
+    "query": "Where should private credentials and tokens be stored?",
+    "relevant": [
+      "api-06"
+    ]
+  },
+  {
+    "query": "A compute process dies without acknowledging work. How can another process resume it?",
+    "relevant": [
+      "api-02"
+    ]
+  },
+  {
+    "query": "How can I continue viewing yesterday's numbers if today's extract didn't arrive?",
+    "relevant": [
+      "data-02"
+    ]
+  },
+  {
+    "query": "Which checks make duplicated submissions harmless across ingestion and HTTP writes?",
+    "relevant": [
+      "api-01",
+      "data-01"
+    ]
+  },
+  {
+    "query": "What should be checked before activating a new retrieval model artifact?",
+    "relevant": [
+      "ml-03",
+      "ml-06"
+    ]
+  },
+  {
+    "query": "How should operators respond to unusually distributed inputs and questionable alerts?",
+    "relevant": [
+      "ml-02",
+      "ops-05"
+    ]
+  }
+]
